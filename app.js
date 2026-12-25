@@ -1,61 +1,29 @@
-(function () {
-    [...document.querySelectorAll(".control")].forEach(button => {
-        button.addEventListener("click", function() {
-            document.querySelector(".active-btn").classList.remove("active-btn");
-            this.classList.add("active-btn");
-            document.querySelector(".active").classList.remove("active");
-            document.getElementById(button.dataset.id).classList.add("active");
-        })
-    });
-    document.querySelector(".theme-btn").addEventListener("click", () => {
-        document.body.classList.toggle("light-mode");
-    })
-})();
+const q=document.getElementById('q'),out=document.getElementById('out');
+const pages={'~':'index.html',home:'index.html',projects:'projects.html',skills:'skills.html',about:'about.html',contact:'contact.html'};
+document.getElementById('cli').onsubmit=e=>{e.preventDefault();
+const [a,b='']=q.value.trim().toLowerCase().split(/\s+/);q.value='';
+const t=(a==='cd'?b||'~':a).replace(/\/$/,'');
+if(Object.hasOwn(pages,t))location.href=pages[t];
+else if(a==='resume')location.href='resume.pdf';
+else if(a==='ls')out.textContent='projects/  skills/  about/  contact/  resume.pdf';
+else if(a==='help')out.textContent='ls, cd <page>, resume, clear';
+else if(a==='clear')out.textContent='';
+else if(a)out.textContent='bash: '+a+': command not found';};
 
-// Boot / loading screen — terminal boot sequence
-(function () {
-    const loader = document.getElementById("boot-loader");
-    const linesEl = document.getElementById("boot-lines");
-    if (!loader || !linesEl) return;
+// Opening boot screen: runs on every page load; click or press a key to skip
+(()=>{try{if(sessionStorage.getItem('booted'))return;sessionStorage.setItem('booted','1')}catch(e){}
+const lines=['booting student_kernel v1.0...','loading modules: [flutter, fastapi, esp32, gemini]','compiling profile... done','status: building & shipping'];
+const el=document.createElement('div');el.id='boot';el.innerHTML='<div><span class="m">● ● ●  portfolio.sh</span></div>';document.body.append(el);
+const done=()=>{el.remove();removeEventListener('keydown',done)};el.onclick=done;addEventListener('keydown',done);
+const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+lines.forEach((t,i)=>setTimeout(()=>{const p=document.createElement('p');p.textContent=t;el.firstChild.append(p)},fast?0:250+i*450));
+setTimeout(done,fast?900:2600)})();
 
-    const bootLines = [
-        "booting student_kernel v1.0...",
-        "loading modules: [flutter, fastapi, esp32, gemini]",
-        "compiling profile... done",
-        "status: building & shipping"
-    ];
-
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function hideLoader() {
-        loader.classList.add("hidden");
-        setTimeout(() => loader.remove(), 600);
-    }
-
-    if (prefersReducedMotion) {
-        hideLoader();
-        return;
-    }
-
-    const cursor = document.createElement("span");
-    cursor.className = "boot-cursor";
-
-    let i = 0;
-    function typeNextLine() {
-        if (i >= bootLines.length) {
-            setTimeout(hideLoader, 500);
-            return;
-        }
-        const p = document.createElement("p");
-        p.innerHTML = '<span class="prompt">$</span> ' + bootLines[i];
-        linesEl.appendChild(p);
-        linesEl.appendChild(cursor);
-        i++;
-        setTimeout(typeNextLine, 380);
-    }
-
-    typeNextLine();
-
-    // Hard safety net: never block the page more than 3.5s
-    setTimeout(hideLoader, 3500);
-})();
+// Light/dark toggle, remembered on this device
+(()=>{const r=document.documentElement,b=document.createElement('button');b.id='theme';b.type='button';
+const show=()=>{const d=r.dataset.theme==='dark';b.textContent=d?'☀':'☾';b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode')};
+const flip=()=>{r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('theme',r.dataset.theme)}catch(e){}show()};
+b.onclick=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return flip();
+if(document.startViewTransition)return document.startViewTransition(flip);
+r.classList.add('fading');flip();setTimeout(()=>r.classList.remove('fading'),700)};
+document.querySelector('nav').append(b);show()})();
